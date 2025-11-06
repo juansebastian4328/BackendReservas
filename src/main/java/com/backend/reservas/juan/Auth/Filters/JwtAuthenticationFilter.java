@@ -37,8 +37,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        if (path.startsWith("/auth/login" ) || path.startsWith("/auth/refresh") || path.startsWith("/password/forgot-password") || path.startsWith("/password/reset-password")
-                || path.startsWith("/password/reset-password")) {
+        if (path.startsWith("/auth/login")
+                || path.startsWith("/auth/refresh")
+                || path.startsWith("/password/forgot-password")
+                || path.startsWith("/password/reset-password")
+                || path.startsWith("/swagger-ui")
+                || path.startsWith("/v3/api-docs")
+                || path.equals("/swagger-ui.html")) {
+
             chain.doFilter(request, response);
             return;
         }
