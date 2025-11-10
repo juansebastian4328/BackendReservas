@@ -29,26 +29,42 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login", "/auth/refresh", "/password/forgot-password", "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html").permitAll()
+                        // Endpoints públicos de autenticación
+                        .requestMatchers("/auth/login", "/auth/refresh").permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/password/forgot-password").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/password/reset-password").permitAll()
+                        // Endpoints de recuperación de contraseña
+                        .requestMatchers(HttpMethod.POST, "/password/forgot-password", "/password/reset-password")
+                        .permitAll()
+
+                        // Swagger y OpenAPI (IMPORTANTE: Todos los patrones)
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/swagger-resources/**",
+                                "/webjars/**")
+                        .permitAll()
+
+                        // Cambio de contraseña requiere autenticación
                         .requestMatchers("/auth/change-password").authenticated()
 
-                        // ADMIN solo
+                        // ADMIN solo - Usuarios
                         .requestMatchers(HttpMethod.POST, "/api/usuarios/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/usuarios/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/usuarios/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/usuarios/**").hasRole("ADMIN")
 
+                        // ADMIN solo - Empleados
                         .requestMatchers(HttpMethod.POST, "/api/empleados/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/empleados/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/empleados/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/empleados/**").hasRole("ADMIN")
+
+                        // Cualquier otra petición requiere autenticación
                         .anyRequest().authenticated())
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class).build();
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
     }
 
     @Bean
